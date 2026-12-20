@@ -22,6 +22,7 @@
   - 土曜のグルーヴ：Dm9 | G9 | Dm9/C Bm7(b5) | E7 A7 ／ サビ Fmaj7 | Em7 A7 | Dm9 D7 | G9 Gm | Fmaj7/A | Bm7(b5) E7 | Am7 D7 | G9 C7
   - 夜明けの上昇：Am(add9) | Fadd9/A | C/G | Gsus4 E ／ ブレイク Fmaj9 | G9/B | Am(add9) | Fm Esus4
   - 鋼鉄のビート：Am | B♭maj7/A | Gm/B♭ | A7 Asus4
+- **QR**：画面下の「▦ QR」で、公開ページ https://akiojk2-cyber.github.io/yubi-chord-2/ を開くQRコードを表示
 - **パソコン**：1〜7 和音、Q 音色、W モード、E キー、R ビート、矢印キー スティック
 
 設定はブラウザに保存されます。音はすべて Web Audio API でその場で合成しています。

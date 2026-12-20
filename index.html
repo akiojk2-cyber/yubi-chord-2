@@ -126,6 +126,11 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
 .acts{display:flex;gap:8px;margin-top:14px}
 .acts button{flex:1;min-height:46px;border-radius:11px;background:#2b4644;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .acts button.pri{background:var(--cream);color:var(--ink);font-weight:600}
+.qrb{font:9px var(--f);letter-spacing:.14em;color:#d5e2de;padding:4px 12px;min-height:24px;border-radius:12px;border:1px solid rgba(213,226,222,.45);background:rgba(0,0,0,.18)}
+.qrb:active{background:rgba(0,0,0,.35)}
+#qrSheet .panel{width:auto;text-align:center}
+#qrCv{display:block;margin:6px auto 0;width:min(300px,72vw,62vh);height:auto;aspect-ratio:1;border-radius:6px;background:#fff;image-rendering:pixelated}
+#qrSheet .url{margin:12px 0 0;font:12px var(--f);color:#fff1d6;word-break:break-all}
 .songs{display:grid;gap:8px;margin-top:6px}
 .songs button{display:grid;gap:2px;text-align:left;min-height:58px;padding:8px 14px;border-radius:12px;background:#2b4644;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .songs button b{font-size:16px;color:#fff1d6}
@@ -173,7 +178,7 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
   </section>
   <section class="pads" id="pads"></section>
  </main>
- <footer class="plate"><span>YUBI CHORD 2 · POCKET CHORD SYNTH</span><span>DESIGN 023</span></footer>
+ <footer class="plate"><span>YUBI CHORD 2 · POCKET CHORD SYNTH</span><button class="qrb" id="qrBtn" aria-label="QRコードを表示">▦ QR</button><span>DESIGN 023</span></footer>
 </div>
 
 <div class="sheet open" id="start">
@@ -212,6 +217,13 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
   <div class="songs" id="songs"></div>
   <p class="note">どれもゆびコード2の音だけで作ったオリジナル曲です。演奏中にDEMOを押すと止まり、キーや音色などの設定は元に戻ります。和音はどれもボタンとスティックで弾けるもので、Fmaj9/A のような分数和音は設定の「転回」を第1〜第3にすると弾けます。</p>
  </div>
+</div>
+
+<div class="sheet" id="qrSheet">
+ <div class="panel"><h2>スマホで開く<button class="x" data-close aria-label="閉じる">✕</button></h2>
+ <canvas id="qrCv" width="41" height="41" role="img" aria-label="ゆびコード2の公開ページを開くQRコード"></canvas>
+ <p class="url">https://akiojk2-cyber.github.io/yubi-chord-2/</p>
+ <p class="note">カメラで読み取ると、このアプリの公開ページが開きます。</p></div>
 </div>
 
 <div class="sheet" id="helpSheet">
@@ -1280,6 +1292,12 @@ $('#demoBtn').addEventListener('click',()=>{if(demo)demoStop();else open('demoSh
 
 
 
+// 公開ページのQRコード（バージョン4・誤り訂正M、外部サービスなしで描く）
+const QR={"n":33,"hex":["fe30b13f8","822922a08","baca97ae8","bae825ae8","bad7c9ae8","82d850a08","feaaaabf8","00aabf800","be4e58be0","558c7b378","6e2f4a2b0","54dc690f0","0aeb8f5c8","39a125a78","5a89c86f0","85ed04760","a70941d88","41c0bd378","2e57a47b0","640d96ff8","5b6725dd8","f933cbe28","afc436810","a84c9e4f0","9230d2f98","00f8d88a8","fe254baa0","82ad618f8","bae29efd8","bad525488","bae788360","8201260a0","fef14bb10"]};
+function drawQR(){const cv=$('#qrCv'),q=4,N=QR.n+q*2,m=Math.max(4,Math.ceil(300*(window.devicePixelRatio||1)/N));
+ cv.width=cv.height=N*m;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N*m,N*m);g.fillStyle='#000';
+ QR.hex.forEach((h,r)=>{for(let c=0;c<QR.n;c++)if(parseInt(h[c>>2],16)>>(3-(c&3))&1)g.fillRect((c+q)*m,(r+q)*m,m,m)})}
+$('#qrBtn').addEventListener('click',()=>{drawQR();open('qrSheet')});
 /* ---------- 波形 ---------- */
 const sc=$('#scope'),g2=sc.getContext('2d');let sbuf=null;
 function sizeScope(){const r=sc.getBoundingClientRect(),d=window.devicePixelRatio||1;sc.width=Math.max(1,Math.round(r.width*d));sc.height=Math.max(1,Math.round(r.height*d))}
