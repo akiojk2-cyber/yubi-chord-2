@@ -131,6 +131,12 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
 #qrSheet .panel{width:auto;text-align:center}
 #qrCv{display:block;margin:6px auto 0;width:min(300px,72vw,62vh);height:auto;aspect-ratio:1;border-radius:6px;background:#fff;image-rendering:pixelated}
 #qrSheet .url{margin:12px 0 0;font:12px var(--f);color:#fff1d6;word-break:break-all}
+.icat{margin:12px 0 6px;font-size:12px;letter-spacing:.1em;color:var(--amber);opacity:.9}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.igrid button{min-height:52px;border-radius:12px;background:#2b4644;padding:6px 10px;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:grid;gap:1px;text-align:left}
+.igrid button small{font-size:11px;font-weight:400;opacity:.7}
+.igrid button.sel{background:var(--cream);color:var(--ink);box-shadow:0 0 0 2px var(--amber),0 0 14px rgba(255,180,80,.45)}
+#dInst{cursor:pointer;text-decoration:underline dotted rgba(255,181,71,.6);text-underline-offset:3px}
 .songs{display:grid;gap:8px;margin-top:6px}
 .songs button{display:grid;gap:2px;text-align:left;min-height:58px;padding:8px 14px;border-radius:12px;background:#2b4644;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .songs button b{font-size:16px;color:#fff1d6}
@@ -212,6 +218,13 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
  </div>
 </div>
 
+<div class="sheet" id="instSheet">
+ <div class="panel"><h2>音色をえらぶ<button class="x" data-close aria-label="閉じる">✕</button></h2>
+  <div id="instList"></div>
+  <p class="note">押すとその音色で和音がひとつ鳴ります。何度でも試せて、✕で閉じると選んだ音色で弾けます。</p>
+ </div>
+</div>
+
 <div class="sheet" id="demoSheet">
  <div class="panel"><h2>デモ曲<button class="x" data-close aria-label="閉じる">✕</button></h2>
   <div class="songs" id="songs"></div>
@@ -231,7 +244,7 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
   <div class="how">
    <span><b>1〜7のボタン</b>：選んだキーと音階の1度〜7度の和音。押している間鳴ります（モードによって変わります）。</span>
    <span><b>スティック</b>：上＝セブンス、右上＝ナインス、右＝sus4、右下＝sus2、下＝長調と短調の入れ替え、左下＝シックス、左＝add9、左上＝ドミナント7。倒している間だけ変わり、指を離すと3和音に戻ります。</span>
-   <span><b>音色</b>：押すと次の音色。押したまま1〜7で直接選ぶか、スティック左右で順に選べます。</span>
+   <span><b>音色</b>：押すと全16音色の一覧が開き、押して試しながら選べます。上の画面の音色名を押しても開きます。押したまま1〜7で最初の7つを直接、スティック左右で順に選ぶこともできます。</span>
    <span><b>モード</b>：プレイ・ストラム・アルペジオ・リピート・リード・ドローン・ドラム。押したまま1〜7で直接選べます。</span>
    <span><b>キー</b>：押すとキーと音階の画面。押したままスティック左右でキーを半音ずつ、上下でオクターブを変えられます。押したまま1〜7で音階を選べます。</span>
    <span><b>BEAT</b>：押すとビートが鳴り始め、もう一度で止まります。押したまま1〜7でジャンル、スティック左右でテンポを5ずつ変えます。アルペジオとリピートはビートと同じテンポで刻みます。</span>
@@ -927,7 +940,7 @@ function fnUp(id){
  if(!fnHeld||fnHeld.id!==id)return;const f=fnHeld;fnHeld=null;
  document.querySelectorAll('.fn').forEach(b=>b.classList.remove('held'));$('#beatBtn').classList.remove('held');
  if(!f.used){
-  if(f.k==='snd'){setInst(S.inst+1)}
+  if(f.k==='snd'){openInst()}
   else if(f.k==='mode'){setMode(S.mode+1)}
   else if(f.k==='key'){openKey()}
   else toggleBeat();
@@ -951,6 +964,20 @@ function fnNav(d){
  else did=false;
  if(did)fnHeld.used=true;
 }
+// 音色の一覧（カテゴリ分け）。押すと試し弾きの和音が鳴る
+const ICAT=[['鍵盤',[0,1,14,2]],['シンセ',[7,10,11,13]],['弦・管・パッド',[3,4,8,9]],['ギター・ベース',[5,15,12]],['その他',[6]]];
+const IDESC2={0:'生ピアノ',1:'ローズ風',2:'ロータリー',3:'ストリングス',4:'ふんわり',5:'アコギ風',6:'キラキラ',7:'のこぎり波',8:'息の音つき',9:'生ブラス風',10:'トランス',11:'303風',12:'チョッパー',13:'80年代',14:'80年代FM',15:'ひずみ'};
+function openInst(){
+ $('#instList').innerHTML=ICAT.map(([c,list])=>`<p class="icat">${c}</p><div class="igrid">${list.map(i=>`<button data-inst="${i}" class="${i===S.inst?'sel':''}">${INAME[i]}<small>${IDESC2[i]}</small></button>`).join('')}</div>`).join('');
+ open('instSheet');
+}
+function previewInst(){
+ ensure();if(!A)return;if(A.ctx.state!=='running')A.ctx.resume();
+ const now=A.ctx.currentTime,n=voice(chordAt(0,'0,-1')),v=startChord(n,now+.01,.012,inst());v.forEach(r=>r(now+.8,false));
+}
+$('#instList').addEventListener('click',e=>{const b=e.target.closest('[data-inst]');if(!b)return;setInst(+b.dataset.inst);
+ document.querySelectorAll('#instList [data-inst]').forEach(x=>x.classList.toggle('sel',x===b));previewInst()});
+$('#dInst').addEventListener('click',()=>{if(MODE()!=='drums'&&!demo)openInst()});
 function setInst(i){const L=INAME.length;S.inst=((i%L)+L)%L;save();refresh();if(MODE()==='drone')droneRevoice();flash('音色：'+INAME[S.inst])}
 function setMode(i){liftAll();stopDrone();S.mode=((i%7)+7)%7;save();refresh();flash('モード：'+MODES[S.mode].n)}
 function toggleBeat(){
