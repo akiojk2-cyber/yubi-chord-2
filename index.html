@@ -137,6 +137,18 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
 .igrid button small{font-size:11px;font-weight:400;opacity:.7}
 .igrid button.sel{background:var(--cream);color:var(--ink);box-shadow:0 0 0 2px var(--amber),0 0 14px rgba(255,180,80,.45)}
 #dInst{cursor:pointer;text-decoration:underline dotted rgba(255,181,71,.6);text-underline-offset:3px}
+.bplay{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.bplay>button{min-height:46px;padding:0 18px;border-radius:12px;background:#2b4644;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.btempo{display:flex;align-items:center;gap:8px}
+.btempo button{width:46px;height:46px;border-radius:12px;background:#2b4644;font-size:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.btempo b{min-width:4.2em;text-align:center;font:15px var(--f);color:#ffe2b0}
+.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.blist button{display:grid;gap:6px;text-align:left;min-height:64px;padding:8px 10px;border-radius:12px;background:#2b4644;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:15px;font-weight:600}
+.blist button.sel{background:var(--cream);color:var(--ink);box-shadow:0 0 0 2px var(--amber),0 0 14px rgba(255,180,80,.45)}
+.steps{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;align-items:end;height:16px}
+.steps i{display:block;border-radius:2px;background:currentColor;opacity:.18;height:4px}
+.steps i.h{opacity:.45;height:6px}.steps i.s{opacity:.75;height:11px}.steps i.k{opacity:1;height:16px}
+#dBeat{cursor:pointer;text-decoration:underline dotted rgba(255,181,71,.6);text-underline-offset:3px}
 .songs{display:grid;gap:8px;margin-top:6px}
 .songs button{display:grid;gap:2px;text-align:left;min-height:58px;padding:8px 14px;border-radius:12px;background:#2b4644;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .songs button b{font-size:16px;color:#fff1d6}
@@ -225,6 +237,15 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
  </div>
 </div>
 
+<div class="sheet" id="beatSheet">
+ <div class="panel"><h2>ビート<button class="x" data-close aria-label="閉じる">✕</button></h2>
+  <div class="bplay"><button id="bStop">■ 止める</button><span class="btempo"><button id="bSlow" aria-label="テンポを下げる">−</button><b id="bBpm">♩100</b><button id="bFast" aria-label="テンポを上げる">＋</button></span></div>
+  <div id="beatList" class="blist"></div>
+  <p class="icat">ドラムの音</p><div class="seg" id="kitSeg"></div>
+  <p class="note">押すとそのパターンがすぐ鳴ります。閉じてもビートは鳴ったままで、和音を重ねて弾けます。</p>
+ </div>
+</div>
+
 <div class="sheet" id="demoSheet">
  <div class="panel"><h2>デモ曲<button class="x" data-close aria-label="閉じる">✕</button></h2>
   <div class="songs" id="songs"></div>
@@ -247,7 +268,7 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
    <span><b>音色</b>：押すと全16音色の一覧が開き、押して試しながら選べます。上の画面の音色名を押しても開きます。押したまま1〜7で最初の7つを直接、スティック左右で順に選ぶこともできます。</span>
    <span><b>モード</b>：プレイ・ストラム・アルペジオ・リピート・リード・ドローン・ドラム。押したまま1〜7で直接選べます。</span>
    <span><b>キー</b>：押すとキーと音階の画面。押したままスティック左右でキーを半音ずつ、上下でオクターブを変えられます。押したまま1〜7で音階を選べます。</span>
-   <span><b>BEAT</b>：押すとビートが鳴り始め、もう一度で止まります。押したまま1〜7でジャンル、スティック左右でテンポを5ずつ変えます。アルペジオとリピートはビートと同じテンポで刻みます。</span>
+   <span><b>BEAT</b>：押すとリズムパターンの一覧が開き、押したパターンがすぐ鳴ります。テンポとドラムの音も変えられ、「止める」で止まります。上の画面の♩の表示を押しても開きます。押したまま1〜7でジャンル、スティック左右でテンポを5ずつ変えることもできます。アルペジオとリピートはビートと同じテンポで刻みます。</span>
    <span><b>DEMO</b>：ゆびコード2の音だけで作ったデモ曲5曲（シティポップ・アシッドジャズ・トランス・ハードコアテクノ・フュージョン）から選んで自動で演奏します。演奏中にもう一度押すと止まります。演奏中もボタンを押して一緒に弾けます。</span>
    <span><b>VOL</b>：ホイールを上下（縦持ちでは左右）になぞると音量が変わります。</span>
    <span><b>FX</b>：リバーブ・ディレイ・コーラス・トレモロ・フィルター・ドライブ。「ランダム」で組み合わせをおまかせにできます。</span>
@@ -943,7 +964,7 @@ function fnUp(id){
   if(f.k==='snd'){openInst()}
   else if(f.k==='mode'){setMode(S.mode+1)}
   else if(f.k==='key'){openKey()}
-  else toggleBeat();
+  else if(/^(f|kb)/.test(String(f.id)))toggleBeat();else openBeat();
  }
  padLabels();stickLabels();
 }
@@ -980,6 +1001,26 @@ $('#instList').addEventListener('click',e=>{const b=e.target.closest('[data-inst
 $('#dInst').addEventListener('click',()=>{if(MODE()!=='drums'&&!demo)openInst()});
 function setInst(i){const L=INAME.length;S.inst=((i%L)+L)%L;save();refresh();if(MODE()==='drone')droneRevoice();flash('音色：'+INAME[S.inst])}
 function setMode(i){liftAll();stopDrone();S.mode=((i%7)+7)%7;save();refresh();flash('モード：'+MODES[S.mode].n)}
+// ビートの一覧。小さな棒でパターンの形（キック・スネア・ハット）を見せる
+function beatSteps(p){let h='';for(let i=0;i<16;i++){const has=k=>p[k]&&p[k][i]!=='.'&&p[k][i]!==undefined;
+ h+=`<i class="${has('k')||has('hk')?'k':has('s')||has('cl')||has('rim')?'s':has('ch')||has('oh')||has('sh')?'h':''}"></i>`}return `<span class="steps">${h}</span>`}
+function syncBeat(){
+ document.querySelectorAll('#beatList [data-beat]').forEach(b=>b.classList.toggle('sel',beatOn&&+b.dataset.beat===S.beat));
+ document.querySelectorAll('#kitSeg [data-kit]').forEach(b=>b.classList.toggle('sel',+b.dataset.kit===S.kit));
+ $('#bBpm').textContent='♩'+S.bpm;$('#bStop').textContent=beatOn?'■ 止める':'▶ 鳴らす';
+}
+function openBeat(){
+ $('#beatList').innerHTML=BEATS.map((b,i)=>`<button data-beat="${i}">${i+1}. ${b.n}${beatSteps(b.p)}</button>`).join('');
+ $('#kitSeg').innerHTML=KITS.map((k,i)=>`<button data-kit="${i}">${k.n}</button>`).join('');
+ syncBeat();open('beatSheet');
+}
+$('#beatList').addEventListener('click',e=>{const b=e.target.closest('[data-beat]');if(!b)return;ensure();S.beat=+b.dataset.beat;save();
+ if(!beatOn)toggleBeat();else{if(A)CK.step=0;info();padLabels()}syncBeat()});
+$('#kitSeg').addEventListener('click',e=>{const b=e.target.closest('[data-kit]');if(!b)return;S.kit=+b.dataset.kit;save();info();syncBeat()});
+$('#bStop').addEventListener('click',()=>{toggleBeat();syncBeat()});
+$('#bSlow').addEventListener('click',()=>{S.bpm=Math.max(60,S.bpm-5);save();applyAudio();info();syncBeat()});
+$('#bFast').addEventListener('click',()=>{S.bpm=Math.min(180,S.bpm+5);save();applyAudio();info();syncBeat()});
+$('#dBeat').addEventListener('click',()=>{if(!demo)openBeat()});
 function toggleBeat(){
  ensure();if(!A)return;beatOn=!beatOn;
  if(beatOn){if(!CK.on)startClock(A.ctx.currentTime+.05,0);else{CK.step=0}flash('ビート：'+BEATS[S.beat].n)}
