@@ -16,6 +16,12 @@
   2. 土曜のグルーヴ（アシッドジャズ）
   3. 夜明けの上昇（トランス）
   4. 鋼鉄のビート（ハードコアテクノ）
+
+  コード進行（どれもボタン＋スティック＋「転回」の設定で弾けます）
+  - 夜のゆび：Fmaj9 G9 | Em7 A7 | Dm9 Fm | Cmaj9/G B7 ／ サビ Fmaj9 | E7 | Am9 | C7 | Fmaj9/A | Fm | C/E B7 | Esus4 E7
+  - 土曜のグルーヴ：Dm9 | G9 | Dm9/C Bm7(b5) | E7 A7 ／ サビ Fmaj7 | Em7 A7 | Dm9 D7 | G9 Gm | Fmaj7/A | Bm7(b5) E7 | Am7 D7 | G9 C7
+  - 夜明けの上昇：Am(add9) | Fadd9/A | C/G | Gsus4 E ／ ブレイク Fmaj9 | G9/B | Am(add9) | Fm Esus4
+  - 鋼鉄のビート：Am | B♭maj7/A | Gm/B♭ | A7 Asus4
 - **パソコン**：1〜7 和音、Q 音色、W モード、E キー、R ビート、矢印キー スティック
 
 設定はブラウザに保存されます。音はすべて Web Audio API でその場で合成しています。
