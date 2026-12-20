@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ゆびコード2</title>
-<meta name="claude:search" content="ゆびコード2は、ブラウザで動くポケットサイズのコードシンセ。7つの和音ボタンで音階どおりの和音を鳴らし、倒している間だけ響きが変わるジョイスティックでセブンスやsus4などに響きを変える。アルペジオ・ストラム・リード・ドラムなどのモード、ビート、エフェクトがあり、深い緑の本体にオレンジに光る小さな画面がつく。DEMOボタンで、アプリの音だけで作ったシティポップ・アシッドジャズ・トランス・ハードコアテクノのデモ曲も流せる。コードマシン、コードパッド系の楽器。">
+<meta name="claude:search" content="ゆびコード2は、ブラウザで動くポケットサイズのコードシンセ。7つの和音ボタンで音階どおりの和音を鳴らし、倒している間だけ響きが変わるジョイスティックでセブンスやsus4などに響きを変える。アルペジオ・ストラム・リード・ドラムなどのモード、ビート、エフェクトがあり、深い緑の本体にオレンジに光る小さな画面がつく。DEMOボタンで、アプリの音だけで作ったシティポップ・アシッドジャズ・トランス・ハードコアテクノ・フュージョンのデモ曲も流せる。コードマシン、コードパッド系の楽器。">
 <meta name="theme-color" content="#1d3533">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -235,7 +235,7 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
    <span><b>モード</b>：プレイ・ストラム・アルペジオ・リピート・リード・ドローン・ドラム。押したまま1〜7で直接選べます。</span>
    <span><b>キー</b>：押すとキーと音階の画面。押したままスティック左右でキーを半音ずつ、上下でオクターブを変えられます。押したまま1〜7で音階を選べます。</span>
    <span><b>BEAT</b>：押すとビートが鳴り始め、もう一度で止まります。押したまま1〜7でジャンル、スティック左右でテンポを5ずつ変えます。アルペジオとリピートはビートと同じテンポで刻みます。</span>
-   <span><b>DEMO</b>：ゆびコード2の音だけで作ったデモ曲4曲（シティポップ・アシッドジャズ・トランス・ハードコアテクノ）から選んで自動で演奏します。演奏中にもう一度押すと止まります。演奏中もボタンを押して一緒に弾けます。</span>
+   <span><b>DEMO</b>：ゆびコード2の音だけで作ったデモ曲5曲（シティポップ・アシッドジャズ・トランス・ハードコアテクノ・フュージョン）から選んで自動で演奏します。演奏中にもう一度押すと止まります。演奏中もボタンを押して一緒に弾けます。</span>
    <span><b>VOL</b>：ホイールを上下（縦持ちでは左右）になぞると音量が変わります。</span>
    <span><b>FX</b>：リバーブ・ディレイ・コーラス・トレモロ・フィルター・ドライブ。「ランダム」で組み合わせをおまかせにできます。</span>
    <span><b>パソコン</b>：<span class="kbd">1</span>〜<span class="kbd">7</span> 和音、<span class="kbd">Q</span> 音色、<span class="kbd">W</span> モード、<span class="kbd">E</span> キー、<span class="kbd">R</span> ビート（押したままの操作もできます）、矢印キー スティック（押している間だけ。2つ同時で斜め）。</span>
@@ -266,7 +266,7 @@ const SCALES=[
 const MODES=[
  {id:'play',n:'プレイ',e:'PLAY'},{id:'strum',n:'ストラム',e:'STRUM'},{id:'arp',n:'アルペジオ',e:'ARP'},
  {id:'repeat',n:'リピート',e:'REPEAT'},{id:'lead',n:'リード',e:'LEAD'},{id:'drone',n:'ドローン',e:'DRONE'},{id:'drums',n:'ドラム',e:'DRUMS'}];
-const INAME=['ピアノ','エレピ','オルガン','ストリングス','パッド','ギター','ベル','シンセ','フルート','ブラス','スーパーソウ','アシッド'];
+const INAME=['ピアノ','エレピ','オルガン','ストリングス','パッド','ギター','ベル','シンセ','フルート','ブラス','スーパーソウ','アシッド','スラップベース','シンセブラス','DXエレピ','ギターリード'];
 // スティックの9つの位置（右がx+、下がy+）
 const MODS={'0,0':['3和音','TRIAD'],'0,-1':['セブンス','7th'],'1,-1':['ナインス','9th'],'1,0':['sus4','sus4'],'1,1':['sus2','sus2'],
  '0,1':['長短入れ替え','M⇄m'],'-1,1':['シックス','6th'],'-1,0':['add9','add9'],'-1,-1':['ドミナント7','V7']};
@@ -618,7 +618,61 @@ function acid(m,t,v,bass){
  let done=false;
  return (at,fast)=>{if(done)return;done=true;at=Math.max(at,t);hold(g.gain,at);g.gain.setTargetAtTime(0,at,fast?.01:.03);o.stop(at+(fast?.12:.3))};
 }
-const INST=[piano,epiano,organ,strings,pad,guitar,bell,synth,flute,brass,supersaw,acid];
+function slap(m,t,v,bass){
+ // スラップベース：親指で叩く低い音と、指ではじく高い音（強く弾くとパチッと明るい）
+ const c=A.ctx,f=mtof(m),pop=v>.9,g=c.createGain(),lp=c.createBiquadFilter();
+ lp.type='lowpass';lp.Q.value=3;
+ lp.frequency.setValueAtTime(Math.min(12000,f*(pop?20:11)*(.6+S.attack*.6)),t);lp.frequency.setTargetAtTime(Math.max(f*2,220),t+.004,pop?.09:.05);
+ const pk=.08*v;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.002);g.gain.setTargetAtTime(pk*.5,t+.002,.07);g.gain.setTargetAtTime(0,t+.1,.45);
+ const o1=c.createOscillator(),o2=c.createOscillator(),g2=c.createGain();o1.type='sawtooth';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f;g2.gain.value=.9;
+ o1.connect(lp);o2.connect(g2);g2.connect(g);lp.connect(g);g.connect(A.bus);o1.start(t);o2.start(t);
+ const n=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain();n.buffer=A.noise;bp.type='bandpass';bp.frequency.value=pop?3200:1600;bp.Q.value=1.2;
+ ng.gain.setValueAtTime(.06*v,t);ng.gain.setTargetAtTime(0,t+.001,.006);n.connect(bp);bp.connect(ng);ng.connect(A.bus);n.start(t);n.stop(t+.04);
+ o1.onended=()=>{g.disconnect();ng.disconnect()};
+ let done=false;
+ return (at,fast)=>{if(done)return;done=true;at=Math.max(at,t);hold(g.gain,at);g.gain.setTargetAtTime(0,at,fast?.01:.04);const e=at+(fast?.12:.3);o1.stop(e);o2.stop(e)};
+}
+function sbrass(m,t,v,bass){
+ // シンセブラス：フィルターがパッと開いてから落ち着く、明るく張りのあるブラス
+ const c=A.ctx,f=mtof(m),g=c.createGain(),lp=c.createBiquadFilter(),a=.035-.025*S.attack;
+ lp.type='lowpass';lp.Q.value=2;
+ lp.frequency.setValueAtTime(f*1.2,t);lp.frequency.linearRampToValueAtTime(Math.min(16000,f*(7+4*S.attack)),t+a);lp.frequency.setTargetAtTime(Math.min(9000,f*3.5),t+a,.18);
+ const pk=.05*v*(bass?1.3:1)*(m>84?.8:1);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a*.8);g.gain.setTargetAtTime(pk*.8,t+a,.25);
+ const os=[-7,7].map(d=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(lp);o.start(t);return o});
+ lp.connect(g);g.connect(A.bus);os[0].onended=()=>g.disconnect();
+ let done=false;
+ return (at,fast)=>{if(done)return;done=true;at=Math.max(at,t);hold(g.gain,at);g.gain.setTargetAtTime(0,at,fast?.02:.09);const e=at+(fast?.2:.7);os.forEach(o=>o.stop(e))};
+}
+function dxep(m,t,v,bass){
+ // DXエレピ：FM合成。叩いた瞬間のキラッとした金属の芯と、丸く伸びる胴鳴り
+ const c=A.ctx,f=mtof(m),g=c.createGain(),pk=.07*v*(bass?1.2:1)*(m>84?.75:1);
+ const car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain();car.frequency.value=f;mod.frequency.value=f;
+ const i1=f*(.8+1.4*v*S.attack);mg.gain.setValueAtTime(i1,t);mg.gain.setTargetAtTime(i1*.15,t,.35);mod.connect(mg);mg.connect(car.frequency);
+ const tin=c.createOscillator(),tm=c.createOscillator(),tg=c.createGain(),tgg=c.createGain();tin.frequency.value=f;tm.frequency.value=f*14;
+ tg.gain.setValueAtTime(f*2.2,t);tg.gain.setTargetAtTime(0,t,.015);tm.connect(tg);tg.connect(tin.frequency);tgg.gain.setValueAtTime(pk*.45,t);tgg.gain.setTargetAtTime(0,t,.05);tin.connect(tgg);tgg.connect(g);
+ const tau=Math.min(4,Math.max(.8,2.8*Math.pow(220/f,.45)));
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.002);g.gain.setTargetAtTime(pk*.55,t+.002,.25);g.gain.setTargetAtTime(0,t+.4,tau);
+ car.connect(g);g.connect(A.bus);[car,mod,tin,tm].forEach(o=>o.start(t));
+ car.onended=()=>{g.disconnect();mg.disconnect();tg.disconnect()};
+ let done=false;
+ return (at,fast)=>{if(done)return;done=true;at=Math.max(at,t);hold(g.gain,at);g.gain.setTargetAtTime(0,at,fast?.02:.16);const e=at+(fast?.2:1.1);[car,mod,tin,tm].forEach(o=>o.stop(e))};
+}
+function glead(m,t,v,bass){
+ // ギター風リード：ひずませたのこぎり波。少ししゃくり上げて入り、伸ばすとビブラート
+ const c=A.ctx,f=mtof(m);
+ if(!A.gws){const w=c.createWaveShaper(),n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*6)/Math.tanh(6)}w.curve=cv;w.oversample='2x';
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;lp.Q.value=.8;const og=c.createGain();og.gain.value=.3;w.connect(lp);lp.connect(og);og.connect(A.bus);A.gws=w}
+ const g=c.createGain(),pk=.5*v*(bass?1.2:1),a=.012;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.setTargetAtTime(pk*.8,t+a,.3);
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.25);lg.gain.linearRampToValueAtTime(16,t+.7);lfo.connect(lg);lfo.start(t);
+ const os=[['sawtooth',-5],['sawtooth',5],['square',-1200]].map(([ty,d])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f;o.detune.setValueAtTime(d-25,t);o.detune.linearRampToValueAtTime(d,t+.04);lg.connect(o.detune);o.connect(g);o.start(t);return o});
+ g.connect(A.gws);os[0].onended=()=>{g.disconnect();lg.disconnect()};
+ let done=false;
+ return (at,fast)=>{if(done)return;done=true;at=Math.max(at,t);hold(g.gain,at);g.gain.setTargetAtTime(0,at,fast?.02:.08);const e=at+(fast?.2:.6);os.forEach(o=>o.stop(e));lfo.stop(e)};
+}
+const INST=[piano,epiano,organ,strings,pad,guitar,bell,synth,flute,brass,supersaw,acid,slap,sbrass,dxep,glead];
 
 /* ---------- ドラム ---------- */
 function env(g,t,v,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.setTargetAtTime(0,t+.002,dec/4)}
@@ -1072,7 +1126,7 @@ function demoHelpers(E){
    for(const k in p){const c=p[k][st];if(c&&c!=='.')add(b,t=>{S.kit=kit;DR[PK[k]||k](t,VEL[c]*vol*.85)})}}};
  h.beat=(bar,g,kit,vol)=>h.drums(bar,BEATS[g].p,{sw:BEATS[g].sw,kit,vol});
  h.roll=(bar,kit,drum='snare',kick=true)=>{for(let st=0;st<16;st++)add(bar*4+st/4,t=>{S.kit=kit;DR[drum](t,.15+.8*st/15);if(kick&&st%4===0)DR.kick(t,.9)})};
- h.fx=(b,o)=>add(b,()=>{Object.assign(S,o);applyAudio()});
+ h.fx=(b,o)=>add(b,()=>{Object.assign(S,o);applyAudio();if(o.key!=null||o.scale!=null){info();padLabels()}});
  h.sweep=(b,beats,f0,f1)=>add(b,t=>{const p=A.flt.frequency;p.cancelScheduledValues(t);p.setValueAtTime(f0,t);p.exponentialRampToValueAtTime(f1,t+beats*demo.spb)});
  h.sec=(bar,name)=>add(bar*4,null,()=>{$('#dMode').textContent='DEMO · '+name});
  h.bass=(bar,deg,pat,fi=7,v=.8)=>{const r=h.root(deg);pat.forEach(([o,l,up])=>h.note(bar*4+o,l,r+up,fi,v,true))};
@@ -1085,8 +1139,8 @@ function demoHelpers(E){
  h.mel=(bar,list,fi,v=.9,base=0)=>list.forEach(([o,l,s])=>h.note(bar*4+o,l,h.step(s,base),fi,v));
  return h;
 }
-// 音色の番号：0ピアノ 1エレピ 2オルガン 3ストリングス 4パッド 5ギター 6ベル 7シンセ 8フルート 9ブラス 10スーパーソウ 11アシッド
-// 音色の番号：0ピアノ 1エレピ 2オルガン 3ストリングス 4パッド 5ギター 6ベル 7シンセ 8フルート 9ブラス 10スーパーソウ 11アシッド
+// 音色の番号：0ピアノ 1エレピ 2オルガン 3ストリングス 4パッド 5ギター 6ベル 7シンセ 8フルート 9ブラス 10スーパーソウ 11アシッド 12スラップベース 13シンセブラス 14DXエレピ 15ギターリード
+// 音色の番号：0ピアノ 1エレピ 2オルガン 3ストリングス 4パッド 5ギター 6ベル 7シンセ 8フルート 9ブラス 10スーパーソウ 11アシッド 12スラップベース 13シンセブラス 14DXエレピ 15ギターリード
 // 和音は [度(0=1度), スティックの位置, 転回(0自動 2第1 3第2 4第3), 拍数] で書きます。どれもボタンとスティックと「転回」の設定で弾けます
 // スティック：'0,-1'上=7th '1,-1'右上=9th '1,0'右=sus4 '1,1'右下=sus2 '0,1'下=長短入れ替え '-1,1'左下=6th '-1,0'左=add9 '-1,-1'左上=V7
 const SONGS=[
@@ -1239,6 +1293,69 @@ const SONGS=[
   for(let i=0;i<12;i++){const n=24+i;h.drums(n,HK3);acid(n,tr(P[i%4][0]));h.each(n,P[i%4],(b,l,c)=>stabs(b,l,c,true));pumpBar(n)}
   h.sec(36,'END');h.fx(144,{rev:.5});
   h.add(144,t=>{DR.hk(t,1);S.kit=2;DR.oh(t,1)});h.chord(144,2,1,'0,-1',10,{v:.7,inv:4});h.chord(146,6,0,'0,0',10,{v:.65});
+ }},
+ {n:'空色のハイウェイ',g:'フュージョン',bpm:132,key:4,scale:0,beats:164,fx:{rev:.28,dly:.18,cho:.35,trm:0,flt:1,drv:0},build(h){
+  // Eメジャー。80年代のフュージョン風に、スラップベース・DXエレピ・シンセブラス・ギター風リードで。
+  // 分数和音（B7/A など）、セカンダリードミナント（C#7・G#7・F#7）、Am の借用。
+  // ソロでは2小節ごとに短3度ずつ転調し（E→G→B♭→D♭）、キメのあと最後のサビは半音上のFへ
+  const A1=[[[3,'1,-1',0,4]],[[4,'-1,-1',4,4]],[[2,'0,-1',0,2],[5,'-1,-1',0,2]],[[1,'1,-1',0,4]],
+   [[3,'1,-1',0,4]],[[4,'-1,-1',4,4]],[[2,'-1,-1',0,2],[5,'1,-1',0,2]],[[1,'1,-1',0,2],[4,'1,0',0,2]]];
+  // Amaj9 | B7/A | G#m7 C#7 | F#m9 | Amaj9 | B7/A | G#7 C#m9 | F#m9 Bsus4
+  const B=[[[0,'1,-1',2,4]],[[3,'1,-1',0,4]],[[1,'1,-1',0,2],[4,'1,-1',0,2]],[[0,'1,-1',0,2],[0,'-1,-1',0,2]],
+   [[3,'1,-1',0,2],[3,'0,1',0,2]],[[2,'0,-1',0,2],[5,'-1,-1',0,2]],[[1,'1,-1',0,2],[1,'-1,-1',0,2]],[[4,'1,0',0,2],[4,'-1,-1',0,2]]];
+  // Emaj9/G# | Amaj9 | F#m9 B9 | Emaj9 E7 | Amaj9 Am | G#m7 C#7 | F#m9 F#7 | Bsus4 B7
+  const SOLO=[[4,[3,'1,-1',0,4]],[4,[4,'-1,-1',4,4]],[7,[3,'1,-1',0,4]],[7,[4,'-1,-1',4,4]],[10,[3,'1,-1',0,4]],[10,[4,'-1,-1',4,4]],[1,[3,'1,-1',0,4]],[1,[4,'-1,-1',4,4]]];
+  // Amaj9 B7/A | Cmaj9 D7/C | E♭maj9 F7/E♭ | G♭maj9 A♭7/G♭（2小節ごとに短3度上へ）
+  const MA=[
+   [[0,.5,4],[.5,.5,5],[1,.75,6],[1.75,.25,7],[2,1.5,4],[3.5,.5,2]],[[0,1,3],[1,.5,4],[1.5,.5,1],[2,2,6]],
+   [[0,.5,4],[.5,.5,2],[1,1,1],[2,1,2],[3,1,4]],[[0,1.5,5],[1.5,.5,2],[2,2,3]],
+   [[0,.5,7],[.5,.5,6],[1,.5,4],[1.5,.5,5],[2,2,4]],[[0,1,3],[1,1,1],[2,1,6],[3,1,4]],
+   [[0,1,6],[1,1,1],[2,1,2],[3,1,4]],[[0,1.5,1],[1.5,.5,2],[2,2,3]]];
+  const MB=[
+   [[0,.5,4],[.5,.5,7],[1,1.5,8],[2.5,.5,7],[3,1,6]],[[0,2,9],[2,1,8],[3,1,7]],
+   [[0,1,8],[1,1,5],[2,1,6],[3,1,4]],[[0,1.5,7],[1.5,.5,6],[2,2,4]],
+   [[0,1,5],[1,1,4],[2,2,3]],[[0,1,4],[1,1,2],[2,2,2]],
+   [[0,1,3],[1,1,5],[2,2,8]],[[0,1,7],[1,1,8],[2,2,6]]];
+  const FG={k:'X..x..x...x..x..',s:'....X..o....X..o',ch:'xoxxxoxxxoxxxoxx'};
+  const FG2={k:'X..x..x...x..x..',s:'....X..o....X..o',ch:'xoxxxoxxxoxx..xx',oh:'............x...'};
+  const LIGHT={rim:'....x.......x...',ch:'x.o.x.o.x.o.x.o.',k:'X.........x.....'};
+  const FILL={k:'X.........X.....',s:'....X.xx........',tomH:'........xx.x....',tomL:'............xxxx'};
+  // スラップ：0=親指（低い音）、12=指ではじく高い音（強く）
+  const BL4=[[0,.25,0],[.5,.25,12],[.75,.25,0],[1.25,.25,0],[1.5,.25,12],[2,.25,0],[2.5,.25,7],[2.75,.25,12],[3.25,.25,0],[3.5,.5,12]];
+  const BL2=[[0,.25,0],[.5,.25,12],[.75,.25,0],[1.25,.25,0],[1.5,.25,12]];
+  const kit=1,SL=12,SB=13,DX=14,GL=15;
+  const bass=(b,l,c)=>{const r=h.bassAt(c[0],c[1],c[2]);(l>2?BL4:BL2).forEach(([o,ln,up])=>{if(o<l)h.note(b+o,Math.min(ln,l-o),r+up,SL,up>=12?1:.8,true)})};
+  const comp=(b,l,c,show)=>[[0,.4],[.75,.25],[1.5,.4],[2.5,.4],[3.25,.5]].filter(([o])=>o<l).forEach(([o,ln],k)=>h.chord(b+o,ln,c[0],c[1],DX,{nb:true,v:.75,inv:c[2],show:show&&k===0}));
+  const theme=(n,list,lead,dbl,base=-12,v=.9)=>{h.mel(n,list,lead,v,base);if(dbl!=null)h.mel(n,list,dbl,.4,base+12)};
+  h.sec(0,'INTRO');h.fx(0,{rev:.3,dly:.2,cho:.4});
+  for(let n=0;n<4;n++){h.drums(n,LIGHT,{kit});h.each(n,A1[n],(b,l,c)=>{h.chord(b,l,c[0],c[1],DX,{v:.75,inv:c[2],nb:true});bass(b,l,c)})}
+  h.sec(4,'THEME A');
+  for(let i=0;i<8;i++){const n=4+i;h.drums(n,i===7?FILL:FG,{kit});h.each(n,A1[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true)});theme(n,MA[i],GL,null,-12,.85)}
+  h.sec(12,'THEME B');h.fx(48,{dly:.22,cho:.35});
+  for(let i=0;i<8;i++){const n=12+i;h.drums(n,i===7?FILL:FG2,{kit});
+   h.each(n,B[i],(b,l,c)=>{bass(b,l,c);h.chord(b,l,c[0],c[1],3,{nb:true,v:.45,inv:c[2],show:false});comp(b,l,c,true)});theme(n,MB[i],SB,6)}
+  // ソロ：2小節ごとに短3度上へ転調。ギター風リードが駆け上がる
+  h.sec(20,'SOLO');h.fx(80,{dly:.28});
+  const k0=S.key;
+  SOLO.forEach(([key,c],i)=>{const n=20+i,b=n*4;if(i%2===0)h.fx(b,{key});S.key=key;h.drums(n,i===7?FILL:FG,{kit});
+   bass(b,4,c);h.arp(b,4,c[0],c[1],GL,'ud',4,.5,{show:true,inv:c[2],gate:.75});h.chord(b,4,c[0],c[1],SB,{nb:true,v:.35,inv:c[2],show:false})});
+  // キメ：Eに戻って B7 を全員でそろえて叩く
+  h.sec(28,'KIME');h.fx(112,{key:4});S.key=4;
+  [[0,.5],[1.5,.25],[2.5,.25],[3,.25],[3.5,.5]].forEach(([o,l],k)=>{const b=112+o;
+   h.chord(b,l,4,'-1,-1',SB,{nb:true,v:.85,sh:12,show:k===0});h.chord(b,l,4,'-1,-1',DX,{v:.85,show:false});
+   h.note(b,l,h.bassAt(4,'-1,-1',0),SL,1,true);h.add(b,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.7)})});
+  // 最後のサビは半音上のFメジャー。ギター風リードとシンセブラスの重ね
+  h.sec(29,'THEME B +1');h.fx(116,{key:5,rev:.3,dly:.22});S.key=5;
+  for(let i=0;i<8;i++){const n=29+i;h.drums(n,FG2,{kit});
+   h.each(n,B[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true);h.chord(b,l,c[0],c[1],3,{nb:true,v:.45,inv:c[2],show:false})});
+   theme(n,MB[i],GL,null,-12,.85);h.mel(n,MB[i],SB,.5,-24)}
+  h.sec(37,'END');
+  [[0,.5],[1.5,.5]].forEach(([o,l])=>{h.chord(148+o,l,4,'-1,-1',SB,{nb:true,v:.85,sh:12,show:false});h.note(148+o,l,h.bassAt(4,'-1,-1',0),SL,1,true);h.add(148+o,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.6)})});
+  h.chord(148,1.5,4,'-1,-1',DX,{v:.8});
+  h.add(150,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.9)});
+  h.chord(150,10,0,'1,-1',DX,{v:.85,inv:2});h.chord(150,10,0,'1,-1',SB,{nb:true,v:.5,show:false});h.chord(150,12,0,'1,-1',3,{nb:true,v:.45,show:false});
+  h.note(150,8,h.step(7,-12),GL,.7);h.note(150,1,h.bassAt(0,'1,-1',2),SL,1,true);
+  S.key=k0;
  }}
 ];
 function demoShow(deg,mk,len,fi,inv){
