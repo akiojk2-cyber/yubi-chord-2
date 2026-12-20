@@ -22,8 +22,8 @@
   - 夜のゆび：Fmaj9 G9 | Em7 A7 | Dm9 Fm | Cmaj9/G B7 ／ サビ Fmaj9 | E7 | Am9 | C7 | Fmaj9/A | Fm | C/E B7 | Esus4 E7
   - 土曜のグルーヴ：Dm9 | G9 | Dm9/C Bm7(b5) | E7 A7 ／ サビ Fmaj7 | Em7 A7 | Dm9 D7 | G9 Gm | Fmaj7/A | Bm7(b5) E7 | Am7 D7 | G9 C7
   - 夜明けの上昇：Am(add9) | Fadd9/A | C/G | Gsus4 E ／ ブレイク Fmaj9 | G9/B | Am(add9) | Fm Esus4
-  - 鋼鉄のビート：Am | B♭maj7/A | Gm/B♭ | A7 Asus4
-  - 空色のハイウェイ：Amaj9 | B7/A | G#m7 C#7 | F#m9 ／ サビ Emaj9/G# | Amaj9 | F#m9 B9 | Emaj9 E7 | Amaj9 Am | G#m7 C#7 | F#m9 F#7 | Bsus4 B7 ／ ソロは2小節ごとに短3度上へ転調（Amaj9 B7/A → Cmaj9 D7/C → E♭maj9 F7/E♭ → G♭maj9 A♭7/G♭）、最後のサビは半音上のFへ
+  - 鋼鉄のビート：Am | B♭maj7/A | Gm/B♭ | A7 Asus4 ／ 後半 Fmaj7/A | B♭maj7/A | Dm/F | A7（ガバのパートでアシッドが1オクターブ上）
+  - 空色のハイウェイ：Amaj9 | B7/A | G#m7 C#7 | F#m9 ／ サビ Emaj9/G# | Amaj9 | F#m9 B9 | Emaj9 E7 | Amaj9 Am | G#m7 C#7 | F#m9 F#7 | Bsus4 B7 ／ ソロは2小節ごとに短3度上へ転調（Amaj9 B7/A → Cmaj9 D7/C → E♭maj9 F7/E♭ → G♭maj9 A♭7/G♭）。キメのあとは半音上のFでサビ・間奏・Aメロ・2回目のソロ、さらに半音上のF#でサビとアウトロ（延長部分はリードが1オクターブ上）
 - **QR**：画面下の「▦ QR」で、公開ページ https://akiojk2-cyber.github.io/yubi-chord-2/ を開くQRコードを表示
 - **パソコン**：1〜7 和音、Q 音色、W モード、E キー、R ビート、矢印キー スティック
 

@@ -1265,18 +1265,24 @@ const SONGS=[
   // 最後は Fadd9/A → Am(add9)
   h.chord(160,8,5,'-1,0',10,{v:.5,inv:2});h.chord(168,8,0,'-1,0',10,{v:.5});h.chord(160,16,0,'-1,0',4,{nb:true,v:.4,show:false});h.note(164,8,h.step(7),6,.5);
  }},
- {n:'鋼鉄のビート',g:'ハードコアテクノ',bpm:175,key:9,scale:7,beats:152,fx:{rev:.18,dly:.1,cho:0,trm:0,flt:1,drv:.3},build(h){
-  // Aフリジアン。ベースはAに張りつけたまま、上の和音が半音上のB♭へずれ、最後はA7（長3度のC#）でぶつける
+ {n:'鋼鉄のビート',g:'ハードコアテクノ',bpm:175,key:9,scale:7,beats:296,fx:{rev:.18,dly:.1,cho:0,trm:0,flt:1,drv:.3},build(h){
+  // Aフリジアン。ベースはAに張りつけたまま、上の和音が半音上のB♭へずれ、最後はA7（長3度のC#）でぶつける。
+  // 後半はブレイクダウンで Fmaj7/A から仕切り直し、ガバのパートでアシッドが1オクターブ上がって畳みかける
   const HK={hk:'X...X...X...X...'};
   const HK2={hk:'X...X...X...X...',oh:'..x...x...x...x.',cl:'....x.......x...'};
   const HK3={hk:'X..xX...X..xX...',oh:'..x...x...x...x.',ch:'xoxoxoxoxoxoxoxo',cl:'....x.......x...'};
+  const HK4={hk:'X..xX..xX..xX.xx',oh:'..x...x...x...x.',ch:'xxxxxxxxxxxxxxxx',cl:'....x.......x..x'};
   const ACID=[0,0,12,0,1,0,12,0,0,10,0,12,7,0,1,3],ACC='X..x..X...X..x.x';
+  const ACID2=[0,12,0,13,0,12,15,12,0,12,0,10,12,0,7,8],ACC2='X.xX..X.X.x..X.X';
   const P=[[[0,'0,0',0,4]],[[1,'0,-1',4,4]],[[6,'0,0',2,4]],[[0,'-1,-1',0,2],[0,'1,0',0,2]]];
   // Am | B♭maj7/A | Gm/B♭ | A7 Asus4
+  const P2=[[[5,'0,-1',2,4]],[[1,'0,-1',4,4]],[[3,'0,0',2,4]],[[0,'-1,-1',0,4]]];
+  // Fmaj7/A | B♭maj7/A | Dm/F | A7
   const tr=c=>{const v=(h.bassAt(c[0],c[1],c[2])-45+24)%12;return v>6?v-12:v};
-  const acid=(n,t0=0)=>ACID.forEach((s,i)=>h.note(n*4+i/4,.22,45+s+t0,11,ACC[i]!=='.'?1:.7));
+  const acid=(n,t0=0,pat=ACID,acc=ACC)=>pat.forEach((s,i)=>h.note(n*4+i/4,.22,45+s+t0,11,acc[i]!=='.'?1:.7));
   const stabs=(b,l,c,show)=>[[0,.3],[.75,.3],[1.5,.3],[2.5,.3],[3.25,.3]].filter(([o])=>o<l).forEach(([o,ln],k)=>h.chord(b+o,ln,c[0],c[1],10,{nb:true,v:.7,inv:c[2],show:show&&k===0}));
   const pumpBar=n=>{for(let b=0;b<4;b++)h.pump(n*4+b,.45)};
+  const hkRoll=(bar,sub=4)=>{for(let k=0;k<4*sub;k++)h.add(bar*4+k/sub,t=>{DR.hk(t,.25+.7*k/(4*sub-1))})};
   h.sec(0,'INTRO');
   for(let n=0;n<4;n++){h.drums(n,HK);if(n>=2)acid(n)}
   h.sweep(8,24,350,6000);
@@ -1287,25 +1293,40 @@ const SONGS=[
   for(let i=0;i<8;i++){const n=12+i;h.drums(n,HK2);acid(n,tr(P[i%4][0]));h.each(n,P[i%4],(b,l,c)=>stabs(b,l,c,true));pumpBar(n)}
   h.sec(20,'BREAK');h.fx(80,{rev:.5,dly:.25});
   for(let i=0;i<4;i++){const n=20+i;h.each(n,P[i],(b,l,c)=>h.chord(b,l,c[0],c[1],10,{v:.55,inv:c[2]}));acid(n,tr(P[i][0]))}
-  h.sweep(80,16,300,14000);
-  for(let st=0;st<16;st++)h.add(92+st/4,t=>{DR.hk(t,.25+.7*st/15)});
+  h.sweep(80,16,300,14000);hkRoll(23);
   h.sec(24,'HARDCORE');h.fx(96,{rev:.18,dly:.1});
   for(let i=0;i<12;i++){const n=24+i;h.drums(n,HK3);acid(n,tr(P[i%4][0]));h.each(n,P[i%4],(b,l,c)=>stabs(b,l,c,true));pumpBar(n)}
-  h.sec(36,'END');h.fx(144,{rev:.5});
-  h.add(144,t=>{DR.hk(t,1);S.kit=2;DR.oh(t,1)});h.chord(144,2,1,'0,-1',10,{v:.7,inv:4});h.chord(146,6,0,'0,0',10,{v:.65});
+  // ブレイクダウン2：キックを抜いて、和音だけで仕切り直す
+  h.sec(36,'BREAKDOWN');h.fx(144,{rev:.55,dly:.3});
+  for(let i=0;i<8;i++){const n=36+i;h.each(n,P2[i%4],(b,l,c)=>h.chord(b,l,c[0],c[1],10,{v:.5,inv:c[2]}));if(i>=2)acid(n,tr(P2[i%4][0]))}
+  h.sweep(152,24,250,12000);
+  hkRoll(42,2);hkRoll(43,4);
+  // ガバ：キックを詰め、アシッドを1オクターブ上げて畳みかける
+  h.sec(44,'GABBER');h.fx(176,{rev:.15,dly:.12,drv:.45});
+  for(let i=0;i<20;i++){const n=44+i,pr=(i<8?P2:P)[i%4];h.drums(n,i<16?HK3:HK4);
+   acid(n,tr(pr[0])+(i>=8?12:0),i>=12?ACID2:ACID,i>=12?ACC2:ACC);h.each(n,pr,(b,l,c)=>stabs(b,l,c,true));pumpBar(n)}
+  h.sec(64,'OUTRO');h.fx(256,{drv:.3,rev:.3});
+  for(let i=0;i<8;i++){const n=64+i;h.drums(n,i<4?HK2:HK,{vol:i<4?1:.85});acid(n,tr(P[i%4][0]));if(i<4)h.each(n,P[i%4],(b,l,c)=>stabs(b,l,c,true));pumpBar(n)}
+  h.sweep(272,16,12000,400);
+  h.sec(72,'END');h.fx(288,{rev:.5});h.add(288,()=>{A.flt.frequency.cancelScheduledValues(0);S.flt=1;applyAudio()});
+  h.add(288,t=>{DR.hk(t,1);S.kit=2;DR.oh(t,1)});h.chord(288,2,1,'0,-1',10,{v:.7,inv:4});h.chord(290,6,0,'0,0',10,{v:.65});
  }},
- {n:'空色のハイウェイ',g:'フュージョン',bpm:132,key:4,scale:0,beats:164,fx:{rev:.28,dly:.18,cho:.35,trm:0,flt:1,drv:0},build(h){
+ {n:'空色のハイウェイ',g:'フュージョン',bpm:132,key:4,scale:0,beats:308,fx:{rev:.28,dly:.18,cho:.35,trm:0,flt:1,drv:0},build(h){
   // Eメジャー。80年代のフュージョン風に、スラップベース・DXエレピ・シンセブラス・ギター風リードで。
   // 分数和音（B7/A など）、セカンダリードミナント（C#7・G#7・F#7）、Am の借用。
-  // ソロでは2小節ごとに短3度ずつ転調し（E→G→B♭→D♭）、キメのあと最後のサビは半音上のFへ
+  // ソロで2小節ごとに短3度ずつ転調（E→G→B♭→D♭）。早弾きのリードは低いまま。
+  // キメのあとから延長：半音上のFでサビ・間奏・Aメロ・ソロ、さらに半音上のF#でサビ。延長部分のリードは1オクターブ上
   const A1=[[[3,'1,-1',0,4]],[[4,'-1,-1',4,4]],[[2,'0,-1',0,2],[5,'-1,-1',0,2]],[[1,'1,-1',0,4]],
    [[3,'1,-1',0,4]],[[4,'-1,-1',4,4]],[[2,'-1,-1',0,2],[5,'1,-1',0,2]],[[1,'1,-1',0,2],[4,'1,0',0,2]]];
   // Amaj9 | B7/A | G#m7 C#7 | F#m9 | Amaj9 | B7/A | G#7 C#m9 | F#m9 Bsus4
   const B=[[[0,'1,-1',2,4]],[[3,'1,-1',0,4]],[[1,'1,-1',0,2],[4,'1,-1',0,2]],[[0,'1,-1',0,2],[0,'-1,-1',0,2]],
    [[3,'1,-1',0,2],[3,'0,1',0,2]],[[2,'0,-1',0,2],[5,'-1,-1',0,2]],[[1,'1,-1',0,2],[1,'-1,-1',0,2]],[[4,'1,0',0,2],[4,'-1,-1',0,2]]];
   // Emaj9/G# | Amaj9 | F#m9 B9 | Emaj9 E7 | Amaj9 Am | G#m7 C#7 | F#m9 F#7 | Bsus4 B7
+  const IL=[[[5,'1,-1',0,4]],[[3,'1,-1',2,4]],[[4,'1,0',0,4]],[[4,'-1,-1',0,4]]];
+  // Fでは Dm9 | B♭maj9/D | Csus4 | C7
   const SOLO=[[4,[3,'1,-1',0,4]],[4,[4,'-1,-1',4,4]],[7,[3,'1,-1',0,4]],[7,[4,'-1,-1',4,4]],[10,[3,'1,-1',0,4]],[10,[4,'-1,-1',4,4]],[1,[3,'1,-1',0,4]],[1,[4,'-1,-1',4,4]]];
   // Amaj9 B7/A | Cmaj9 D7/C | E♭maj9 F7/E♭ | G♭maj9 A♭7/G♭（2小節ごとに短3度上へ）
+  const OUT=[[[0,'1,-1',2,4]],[[3,'1,-1',0,4]]];
   const MA=[
    [[0,.5,4],[.5,.5,5],[1,.75,6],[1.75,.25,7],[2,1.5,4],[3.5,.5,2]],[[0,1,3],[1,.5,4],[1.5,.5,1],[2,2,6]],
    [[0,.5,4],[.5,.5,2],[1,1,1],[2,1,2],[3,1,4]],[[0,1.5,5],[1.5,.5,2],[2,2,3]],
@@ -1320,41 +1341,59 @@ const SONGS=[
   const FG2={k:'X..x..x...x..x..',s:'....X..o....X..o',ch:'xoxxxoxxxoxx..xx',oh:'............x...'};
   const LIGHT={rim:'....x.......x...',ch:'x.o.x.o.x.o.x.o.',k:'X.........x.....'};
   const FILL={k:'X.........X.....',s:'....X.xx........',tomH:'........xx.x....',tomL:'............xxxx'};
-  // スラップ：0=親指（低い音）、12=指ではじく高い音（強く）
   const BL4=[[0,.25,0],[.5,.25,12],[.75,.25,0],[1.25,.25,0],[1.5,.25,12],[2,.25,0],[2.5,.25,7],[2.75,.25,12],[3.25,.25,0],[3.5,.5,12]];
   const BL2=[[0,.25,0],[.5,.25,12],[.75,.25,0],[1.25,.25,0],[1.5,.25,12]];
   const kit=1,SL=12,SB=13,DX=14,GL=15;
   const bass=(b,l,c)=>{const r=h.bassAt(c[0],c[1],c[2]);(l>2?BL4:BL2).forEach(([o,ln,up])=>{if(o<l)h.note(b+o,Math.min(ln,l-o),r+up,SL,up>=12?1:.8,true)})};
   const comp=(b,l,c,show)=>[[0,.4],[.75,.25],[1.5,.4],[2.5,.4],[3.25,.5]].filter(([o])=>o<l).forEach(([o,ln],k)=>h.chord(b+o,ln,c[0],c[1],DX,{nb:true,v:.75,inv:c[2],show:show&&k===0}));
   const theme=(n,list,lead,dbl,base=-12,v=.9)=>{h.mel(n,list,lead,v,base);if(dbl!=null)h.mel(n,list,dbl,.4,base+12)};
+  const kime=(bar,deg,show=true)=>[[0,.5],[1.5,.25],[2.5,.25],[3,.25],[3.5,.5]].forEach(([o,l],k)=>{const b=bar*4+o;
+   h.chord(b,l,deg,'-1,-1',SB,{nb:true,v:.85,sh:12,show:show&&k===0});h.chord(b,l,deg,'-1,-1',DX,{v:.85,show:false});
+   h.note(b,l,h.bassAt(deg,'-1,-1',0),SL,1,true);h.add(b,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.7)})});
+  // サビ。up=12 でリード1オクターブ上
+  const chorusB=(start,up)=>{for(let i=0;i<8;i++){const n=start+i;h.drums(n,i===7&&!up?FILL:FG2,{kit});
+   h.each(n,B[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true);h.chord(b,l,c[0],c[1],3,{nb:true,v:.45,inv:c[2],show:false})});
+   if(up){theme(n,MB[i],GL,null,-12+up,.85);h.mel(n,MB[i],SB,.5,-24+up)}else theme(n,MB[i],SB,6)}};
+  const k0=S.key;
   h.sec(0,'INTRO');h.fx(0,{rev:.3,dly:.2,cho:.4});
   for(let n=0;n<4;n++){h.drums(n,LIGHT,{kit});h.each(n,A1[n],(b,l,c)=>{h.chord(b,l,c[0],c[1],DX,{v:.75,inv:c[2],nb:true});bass(b,l,c)})}
   h.sec(4,'THEME A');
   for(let i=0;i<8;i++){const n=4+i;h.drums(n,i===7?FILL:FG,{kit});h.each(n,A1[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true)});theme(n,MA[i],GL,null,-12,.85)}
   h.sec(12,'THEME B');h.fx(48,{dly:.22,cho:.35});
-  for(let i=0;i<8;i++){const n=12+i;h.drums(n,i===7?FILL:FG2,{kit});
-   h.each(n,B[i],(b,l,c)=>{bass(b,l,c);h.chord(b,l,c[0],c[1],3,{nb:true,v:.45,inv:c[2],show:false});comp(b,l,c,true)});theme(n,MB[i],SB,6)}
-  // ソロ：2小節ごとに短3度上へ転調。ギター風リードが駆け上がる
+  chorusB(12,0);
+  // 間奏：C#m9 → Amaj9/C# → Bsus4 → B7。ブラスとエレピの掛け合い
+  // ソロ：2小節ごとに短3度上へ転調。早弾きのリードは低いまま、スラップベースが派手に弾く
   h.sec(20,'SOLO');h.fx(80,{dly:.28});
-  const k0=S.key;
   SOLO.forEach(([key,c],i)=>{const n=20+i,b=n*4;if(i%2===0)h.fx(b,{key});S.key=key;h.drums(n,i===7?FILL:FG,{kit});
    bass(b,4,c);h.arp(b,4,c[0],c[1],GL,'ud',4,.5,{show:true,inv:c[2],gate:.75});h.chord(b,4,c[0],c[1],SB,{nb:true,v:.35,inv:c[2],show:false})});
-  // キメ：Eに戻って B7 を全員でそろえて叩く
-  h.sec(28,'KIME');h.fx(112,{key:4});S.key=4;
-  [[0,.5],[1.5,.25],[2.5,.25],[3,.25],[3.5,.5]].forEach(([o,l],k)=>{const b=112+o;
-   h.chord(b,l,4,'-1,-1',SB,{nb:true,v:.85,sh:12,show:k===0});h.chord(b,l,4,'-1,-1',DX,{v:.85,show:false});
-   h.note(b,l,h.bassAt(4,'-1,-1',0),SL,1,true);h.add(b,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.7)})});
-  // 最後のサビは半音上のFメジャー。ギター風リードとシンセブラスの重ね
+  h.sec(28,'KIME');h.fx(112,{key:4});S.key=4;kime(28,4);
+  // ここから延長。リードは1オクターブ上
   h.sec(29,'THEME B +1');h.fx(116,{key:5,rev:.3,dly:.22});S.key=5;
-  for(let i=0;i<8;i++){const n=29+i;h.drums(n,FG2,{kit});
-   h.each(n,B[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true);h.chord(b,l,c[0],c[1],3,{nb:true,v:.45,inv:c[2],show:false})});
-   theme(n,MB[i],GL,null,-12,.85);h.mel(n,MB[i],SB,.5,-24)}
-  h.sec(37,'END');
-  [[0,.5],[1.5,.5]].forEach(([o,l])=>{h.chord(148+o,l,4,'-1,-1',SB,{nb:true,v:.85,sh:12,show:false});h.note(148+o,l,h.bassAt(4,'-1,-1',0),SL,1,true);h.add(148+o,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.6)})});
-  h.chord(148,1.5,4,'-1,-1',DX,{v:.8});
-  h.add(150,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.9)});
-  h.chord(150,10,0,'1,-1',DX,{v:.85,inv:2});h.chord(150,10,0,'1,-1',SB,{nb:true,v:.5,show:false});h.chord(150,12,0,'1,-1',3,{nb:true,v:.45,show:false});
-  h.note(150,8,h.step(7,-12),GL,.7);h.note(150,1,h.bassAt(0,'1,-1',2),SL,1,true);
+  chorusB(29,12);
+  // 間奏（F）：Dm9 → B♭maj9/D → Csus4 → C7。ブラスとエレピの掛け合い
+  h.sec(37,'INTERLUDE');
+  for(let i=0;i<4;i++){const n=37+i;h.drums(n,i===3?FILL:FG,{kit});h.each(n,IL[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true);
+   [[1.5,.35],[3.5,.35]].forEach(([o,ln])=>h.chord(b+o,ln,c[0],c[1],SB,{nb:true,v:.7,sh:12,inv:c[2],show:false}))})}
+  h.sec(41,"THEME A'");
+  for(let i=0;i<8;i++){const n=41+i;h.drums(n,i===7?FILL:FG2,{kit});h.each(n,A1[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true);h.chord(b,l,c[0],c[1],3,{nb:true,v:.4,inv:c[2],show:false})});
+   theme(n,MA[i],GL,null,0,.85);h.mel(n,MA[i],SB,.45,-12)}
+  // Fでもう一度ソロ。早弾きはやっぱり低いままで
+  h.sec(49,'SOLO 2');h.fx(196,{dly:.3});
+  for(let i=0;i<8;i++){const n=49+i;h.drums(n,i===7?FILL:FG,{kit});
+   h.each(n,A1[i],(b,l,c)=>{bass(b,l,c);comp(b,l,c,i<4);if(i>=4)h.arp(b,l,c[0],c[1],GL,'ud',4,.5,{show:true,inv:c[2],gate:.75})});
+   if(i<4)theme(n,MA[i],GL,null,0,.85)}
+  h.sec(57,'KIME 2');kime(57,4);
+  h.sec(58,'THEME B +2');h.fx(232,{key:6,rev:.32,dly:.25});S.key=6;
+  chorusB(58,12);
+  h.sec(66,'OUTRO');
+  for(let i=0;i<8;i++){const n=66+i;h.drums(n,i===7?FILL:FG2,{kit,vol:1-i*.05});h.each(n,OUT[i%2],(b,l,c)=>{bass(b,l,c);comp(b,l,c,true);h.chord(b,l,c[0],c[1],3,{nb:true,v:.4,inv:c[2],show:false})});
+   theme(n,MB[i%2],GL,null,0,.8-i*.03)}
+  h.sec(74,'END');
+  [[0,.5],[1.5,.5]].forEach(([o,l])=>{h.chord(296+o,l,4,'-1,-1',SB,{nb:true,v:.85,sh:12,show:false});h.note(296+o,l,h.bassAt(4,'-1,-1',0),SL,1,true);h.add(296+o,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.6)})});
+  h.chord(296,1.5,4,'-1,-1',DX,{v:.8});
+  h.add(298,t=>{S.kit=kit;DR.kick(t,1);DR.oh(t,.9)});
+  h.chord(298,10,0,'1,-1',DX,{v:.85,inv:2});h.chord(298,10,0,'1,-1',SB,{nb:true,v:.5,show:false});h.chord(298,10,0,'1,-1',3,{nb:true,v:.45,show:false});
+  h.note(298,8,h.step(7,0),GL,.7);h.note(298,1,h.bassAt(0,'1,-1',2),SL,1,true);
   S.key=k0;
  }}
 ];
