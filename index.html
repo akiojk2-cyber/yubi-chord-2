@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ゆびコード2</title>
-<meta name="claude:search" content="ゆびコード2は、ブラウザで動くポケットサイズのコードシンセ。7つの和音ボタンで音階どおりの和音を鳴らし、倒している間だけ響きが変わるジョイスティックでセブンスやsus4などに響きを変える。アルペジオ・ストラム・リード・ドラムなどのモード、ビート、エフェクトがあり、深い緑の本体にオレンジに光る小さな画面がつく。DEMOボタンで、アプリの音だけで作ったシティポップ・アシッドジャズ・トランス・ハードコアテクノ・フュージョンのデモ曲も流せる。コードマシン、コードパッド系の楽器。">
+<meta name="claude:search" content="ゆびコード2は、ブラウザで動くポケットサイズのコードシンセ。7つの和音ボタンで音階どおりの和音を鳴らし、倒している間だけ響きが変わるジョイスティックでセブンスやsus4などに響きを変える。アルペジオ・ストラム・リード・ドラムなどのモード、ビート、エフェクトがあり、深い緑の本体にオレンジに光る小さな画面がつく。DEMOボタンで、アプリの音だけで作ったシティポップ・アシッドジャズ・トランス・ハードコアテクノ・フュージョン・テクノポップのデモ曲も流せる。コードマシン、コードパッド系の楽器。">
 <meta name="theme-color" content="#1d3533">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -270,7 +270,7 @@ output{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:
    <span><b>モード</b>：プレイ・ストラム・アルペジオ・リピート・リード・ドローン・ドラム。押したまま1〜7で直接選べます。</span>
    <span><b>キー</b>：押すとキーと音階の画面。押したままスティック左右でキーを半音ずつ、上下でオクターブを変えられます。押したまま1〜7で音階を選べます。</span>
    <span><b>BEAT</b>：押すとリズムパターンの一覧が開き、押したパターンがすぐ鳴ります。テンポとドラムの音も変えられ、「止める」で止まります。上の画面の♩の表示を押しても開きます。押したまま1〜7でジャンル、スティック左右でテンポを5ずつ変えることもできます。アルペジオとリピートはビートと同じテンポで刻みます。</span>
-   <span><b>DEMO</b>：ゆびコード2の音だけで作ったデモ曲5曲（シティポップ・アシッドジャズ・トランス・ハードコアテクノ・フュージョン）から選んで自動で演奏します。演奏中にもう一度押すと止まります。演奏中もボタンを押して一緒に弾けます。</span>
+   <span><b>DEMO</b>：ゆびコード2の音だけで作ったデモ曲6曲（シティポップ・アシッドジャズ・トランス・ハードコアテクノ・フュージョン・テクノポップ）から選んで自動で演奏します。演奏中にもう一度押すと止まります。演奏中もボタンを押して一緒に弾けます。</span>
    <span><b>VOL</b>：ホイールを上下（縦持ちでは左右）になぞると音量が変わります。</span>
    <span><b>FX</b>：リバーブ・ディレイ・コーラス・トレモロ・フィルター・ドライブ。「ランダム」で組み合わせをおまかせにできます。</span>
    <span><b>パソコン</b>：<span class="kbd">1</span>〜<span class="kbd">7</span> 和音、<span class="kbd">Q</span> 音色、<span class="kbd">W</span> モード、<span class="kbd">E</span> キー、<span class="kbd">R</span> ビート（押したままの操作もできます）、矢印キー スティック（押している間だけ。2つ同時で斜め）。</span>
@@ -732,6 +732,8 @@ const DR={
   const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(280,t);o.frequency.exponentialRampToValueAtTime(52,t+.07);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.3,t+.002);g.gain.setTargetAtTime(v*.85,t+.002,.05);g.gain.setTargetAtTime(0,t+.17,.05);
   o.connect(g);g.connect(A.hkWs);o.start(t);o.stop(t+.45);o.onended=()=>g.disconnect();nz(t,.02,'highpass',3000,.7,A.drum,v*.3,.01)},
+ stom(t,v,p=1){ // シンセタム：音程が大きく下がる電子のタム（p=0高 1中 2低）
+  const f0=[520,380,280][Math.max(0,Math.min(2,p))];tone(t,'sine',f0,f0*.3,.22,v*.75,.32,A.drum);tone(t,'triangle',f0*1.5,f0*.45,.18,v*.2,.2,A.drum);nz(t,.04,'bandpass',3000,1,A.drum,v*.12,.02)},
  sh(t,v){nz(t,.08,'highpass',5600,.7,A.drum,v*.18,.05)}
 };
 
@@ -1468,6 +1470,60 @@ const SONGS=[
   h.chord(298,10,0,'1,-1',DX,{v:.85,inv:2});h.chord(298,10,0,'1,-1',SB,{nb:true,v:.5,show:false});h.chord(298,10,0,'1,-1',3,{nb:true,v:.45,show:false});
   h.note(298,8,h.step(7,0),GL,.7);h.note(298,1,h.bassAt(0,'1,-1',2),SL,1,true);
   S.key=k0;
+ }},
+ {n:'ネオン・パレード',g:'テクノポップ',bpm:136,key:9,scale:1,beats:184,fx:{rev:.3,dly:.22,cho:.25,trm:0,flt:1,drv:0},build(h){
+  // Aマイナー。80年代テクノポップ風のオリジナル。16分で跳ねるシーケンサーのベース、シンセのユニゾンのリフ、シンセタム。
+  // リフは Am7 | Fmaj7 | G Esus4 | Am7 | Dm7/A | Fmaj7/A | G/B C | E7、サビは明るく Fadd9 | Gadd9 | Em7 | Am(add9) | Dm9 | G7 | Cmaj7 A7 | Dm7 E7
+  const R=[[[0,'0,-1',0,4]],[[5,'0,-1',0,4]],[[6,'0,0',0,2],[4,'1,0',0,2]],[[0,'0,-1',0,4]],
+   [[3,'0,-1',3,4]],[[5,'0,-1',2,4]],[[6,'0,0',2,2],[2,'0,0',0,2]],[[4,'-1,-1',0,4]]];
+  const C=[[[5,'-1,0',0,4]],[[6,'-1,0',0,4]],[[4,'0,-1',0,4]],[[0,'-1,0',0,4]],
+   [[3,'1,-1',0,4]],[[6,'-1,-1',0,4]],[[2,'0,-1',0,2],[0,'-1,-1',0,2]],[[3,'0,-1',0,2],[4,'-1,-1',0,2]]];
+  const RIFF=[
+   [[0,.5,7],[.5,.25,7],[.75,.25,6],[1,.5,4],[1.5,.5,2],[2,.5,4],[2.5,.5,6],[3,1,7]],
+   [[0,.5,9],[.5,.5,7],[1,.5,5],[1.5,.5,4],[2,1,2],[3,.5,0],[3.5,.5,2]],
+   [[0,.5,6],[.5,.25,6],[.75,.25,8],[1,1,9],[2,.5,8],[2.5,.5,7],[3,1,4]],
+   [[0,.75,7],[.75,.25,9],[1,.5,11],[1.5,.5,9],[2,2,7]],
+   [[0,.5,10],[.5,.5,9],[1,.5,7],[1.5,.5,5],[2,1,3],[3,1,5]],
+   [[0,.5,9],[.5,.5,7],[1,.5,4],[1.5,.5,5],[2,2,7]],
+   [[0,.5,8],[.5,.5,6],[1,1,3],[2,.5,4],[2.5,.5,6],[3,1,9]],
+   [[0,.5,8],[.5,.5,7],[1,.5,4],[1.5,.5,1],[2,2,4]]];
+  const MC=[[[0,1.5,9],[1.5,.5,8],[2,2,7]],[[0,1.5,8],[1.5,.5,9],[2,2,10]],[[0,1,11],[1,1,10],[2,2,8]],[[0,2,7],[2,2,8]],
+   [[0,1,9],[1,1,10],[2,2,11]],[[0,1.5,12],[1.5,.5,11],[2,2,10]],[[0,2,11],[2,2,13]],[[0,2,12],[2,2,11]]];
+  const TP={k:'X.......X.......',s:'....X.......X...',ch:'xoxoxoxoxoxoxoxo'};
+  const TP2={k:'X.....x.X.......',s:'....X.......X..o',ch:'xoxoxoxoxoxoxoxo',cl:'....x.......x...',oh:'..............x.'};
+  const SEQ=[];for(let i=0;i<16;i++)SEQ.push([i/4,.2,i%2?12:0]);
+  const kit=2,SY=7,BL=6,SB=13,ST=3;
+  const seqBass=(b,l,c,v=.85)=>{const r=h.bassAt(c[0],c[1],c[2]);SEQ.forEach(([o,ln,up],i)=>{if(o<l)h.note(b+o,ln,r+up,SY,i%4===0?v:v*.75,true)})};
+  // シンセタムの連打（高→低）
+  const toms=(bar,from=8)=>{for(let st=from;st<16;st++)h.add(bar*4+st/4,t=>{DR.stom(t,.85,2-Math.floor((st-from)/((16-from)/3)))})};
+  const riff=(n,i,lead=SY,dbl=BL,base=0)=>{h.mel(n,RIFF[i],lead,.85,base);if(dbl!=null)h.mel(n,RIFF[i],dbl,.35,base+12)};
+  h.sec(0,'INTRO');h.sweep(0,16,300,12000);
+  for(let n=0;n<4;n++){h.each(n,R[0],(b,l,c)=>seqBass(b,l,c,.8));h.drums(n,{ch:'xoxoxoxoxoxoxoxo'},{kit,vol:n<2?.6:.9})}
+  toms(3);
+  h.sec(4,'RIFF');
+  for(let i=0;i<8;i++){const n=4+i;h.drums(n,TP,{kit});h.each(n,R[i],(b,l,c)=>{seqBass(b,l,c);h.chord(b,l,c[0],c[1],ST,{nb:true,v:.35,inv:c[2]})});riff(n,i)}
+  toms(11,12);
+  h.sec(12,'CHORUS');h.fx(48,{dly:.25,cho:.3});h.add(48,()=>{A.flt.frequency.cancelScheduledValues(0);S.flt=1;applyAudio()});
+  for(let i=0;i<8;i++){const n=12+i;h.drums(n,TP2,{kit});h.each(n,C[i],(b,l,c)=>{seqBass(b,l,c);h.chord(b,l,c[0],c[1],ST,{nb:true,v:.5,inv:c[2]});
+    [[1.5,.3],[3.5,.3]].filter(([o])=>o<l).forEach(([o,ln])=>h.chord(b+o,ln,c[0],c[1],SB,{nb:true,v:.6,inv:c[2],show:false}))});
+   h.mel(n,MC[i],SB,.85,0);h.mel(n,MC[i],BL,.3,12)}
+  toms(19,8);
+  // ブレイク：ベースとベルのアルペジオだけ。シンセタムで戻る
+  h.sec(20,'BREAK');h.fx(80,{rev:.5,dly:.35});
+  for(let i=0;i<4;i++){const n=20+i,pr=R[i];h.drums(n,{ch:'x.o.x.o.x.o.x.o.',k:'X...............'},{kit});
+   h.each(n,pr,(b,l,c)=>{seqBass(b,l,c,.7);h.arp(b,l,c[0],c[1],BL,'ud',4,.5,{show:true,inv:c[2],gate:.6})})}
+  h.sweep(88,8,500,14000);toms(23,4);
+  h.sec(24,"RIFF 2");h.fx(96,{rev:.3,dly:.22});
+  for(let i=0;i<8;i++){const n=24+i;h.drums(n,TP2,{kit});h.each(n,R[i],(b,l,c)=>{seqBass(b,l,c);h.chord(b,l,c[0],c[1],ST,{nb:true,v:.4,inv:c[2]})});riff(n,i,SY,SB,0);h.mel(n,RIFF[i],BL,.3,12)}
+  toms(31,12);
+  h.sec(32,'CHORUS 2');h.fx(128,{dly:.28,cho:.3});
+  for(let i=0;i<8;i++){const n=32+i;h.drums(n,TP2,{kit});h.each(n,C[i],(b,l,c)=>{seqBass(b,l,c);h.chord(b,l,c[0],c[1],ST,{nb:true,v:.5,inv:c[2]});h.arp(b,l,c[0],c[1],BL,'up',4,.25,{gate:.5,sh:12,inv:c[2]})});
+   h.mel(n,MC[i],SB,.85,0);h.mel(n,MC[i],SY,.55,12)}
+  h.sec(40,'OUTRO');h.fx(160,{rev:.45});
+  for(let i=0;i<4;i++){const n=40+i;h.drums(n,i<2?TP:{ch:'xoxoxoxoxoxoxoxo'},{kit,vol:1-i*.15});h.each(n,R[i],(b,l,c)=>seqBass(b,l,c,.8-i*.1));riff(n,i,SY,BL,0)}
+  h.sweep(160,16,14000,500);toms(43,8);
+  h.sec(44,'END');h.add(176,()=>{A.flt.frequency.cancelScheduledValues(0);S.flt=1;applyAudio()});
+  h.add(176,t=>{S.kit=kit;DR.kick(t,1);DR.clap(t,.8)});h.chord(176,6,0,'-1,0',ST,{v:.6});h.chord(176,1,0,'-1,0',SB,{nb:true,v:.8,show:false});h.note(176,5,h.step(7),BL,.5);
  }}
 ];
 function demoShow(deg,mk,len,fi,inv){
